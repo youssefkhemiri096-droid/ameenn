@@ -1,0 +1,621 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>سوق أقراص PS4 — بيع وشراء</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;
+      --card:#ffffff;
+      --accent:#0b63d1;
+      --muted:#6b7280;
+      --danger:#e53e3e;
+      --success:#16a34a;
+      --glass: rgba(255,255,255,0.6);
+      font-family: "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+    html,body{height:100%}
+    body{
+      margin:0;
+      background:linear-gradient(180deg,var(--bg),#eef3fb);
+      direction:rtl;
+      color:#0f172a;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding:20px;
+      box-sizing:border-box;
+    }
+    header{
+      display:flex;
+      gap:16px;
+      align-items:center;
+      justify-content:space-between;
+      margin-bottom:18px;
+    }
+    .brand{
+      display:flex;
+      gap:12px;
+      align-items:center;
+    }
+    .logo{
+      width:52px;height:52px;border-radius:8px;
+      background:linear-gradient(135deg,var(--accent),#7aa7ff);
+      display:grid;place-items:center;color:white;font-weight:700;font-size:20px;
+      box-shadow:0 6px 18px rgba(11,99,209,0.18);
+    }
+    h1{margin:0;font-size:20px}
+    p.lead{margin:0;color:var(--muted);font-size:13px}
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .btn{
+      background:var(--accent);color:white;padding:10px 14px;border-radius:8px;border:0;
+      cursor:pointer;font-weight:600;
+      box-shadow:0 6px 14px rgba(11,99,209,0.12);
+    }
+    .btn.ghost{background:transparent;color:var(--accent);box-shadow:none;border:1px solid rgba(11,99,209,0.12)}
+    .container{
+      display:grid;
+      grid-template-columns: 320px 1fr;
+      gap:18px;
+    }
+    @media(max-width:900px){
+      .container{grid-template-columns: 1fr; padding-bottom:40px}
+      header{flex-direction:column;align-items:flex-start;gap:8px}
+    }
+
+    /* LEFT: form / filters */
+    .panel{
+      background:var(--card);
+      border-radius:12px;padding:14px;box-shadow:0 6px 18px rgba(15,23,42,0.06);
+    }
+    label{display:block;font-size:13px;margin-bottom:6px;color:var(--muted)}
+    input[type="text"],input[type="number"],select,textarea{
+      width:100%;padding:10px;border-radius:8px;border:1px solid #e6eefb;background:transparent;
+      box-sizing:border-box;font-size:14px;color:#0f172a;
+    }
+    textarea{min-height:100px;resize:vertical}
+    .form-row{margin-bottom:10px}
+    .small{font-size:12px;color:var(--muted);margin-top:8px}
+
+    /* RIGHT: listings */
+    .toolbar{
+      display:flex;gap:10px;align-items:center;margin-bottom:12px;flex-wrap:wrap;
+    }
+    .search{
+      flex:1;display:flex;gap:8px;align-items:center;
+      background:var(--card);padding:8px;border-radius:10px;border:1px solid #eef6ff;
+    }
+    .search input{border:0;outline:0;background:transparent;padding:6px;font-size:14px;width:100%}
+
+    .grid{
+      display:grid;
+      grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+      gap:14px;
+    }
+    .card{
+      background:var(--card);border-radius:12px;padding:12px;display:flex;flex-direction:column;
+      gap:8px;box-shadow:0 6px 18px rgba(15,23,42,0.06);min-height:210px;
+    }
+    .thumb{
+      width:100%;height:140px;border-radius:8px;object-fit:cover;background:#f1f5f9;
+    }
+    .meta{display:flex;justify-content:space-between;align-items:center}
+    .title{font-weight:700;font-size:15px}
+    .price{font-weight:800;color:var(--accent)}
+    .desc{font-size:13px;color:var(--muted);min-height:36px;overflow:hidden}
+    .card .actions{display:flex;gap:8px;margin-top:auto}
+    .tiny{font-size:12px;padding:6px 8px;border-radius:8px;border:0;cursor:pointer}
+    .tiny.secondary{background:transparent;border:1px solid #e6eefb;color:var(--muted)}
+    .tiny.danger{background:var(--danger);color:white}
+    .badge{
+      display:inline-block;padding:6px 8px;border-radius:999px;font-size:12px;font-weight:700;
+      color:white;background:var(--success)
+    }
+    .badge.sold{background:var(--danger)}
+
+    footer{margin-top:20px;text-align:center;color:var(--muted);font-size:13px}
+    .muted-line{color:var(--muted);font-size:12px;margin-top:8px}
+    .empty{
+      display:grid;place-items:center;padding:40px;border-radius:12px;background:linear-gradient(180deg,#fff,#fafcff);
+      text-align:center;color:var(--muted)
+    }
+    .img-preview{width:100%;height:140px;border-radius:8px;object-fit:cover;border:1px dashed #e6eefb;background:#f8fbff}
+    .flex{display:flex;gap:8px;align-items:center}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">PS</div>
+      <div>
+        <h1>سوق أقراص PS4</h1>
+        <p class="lead">بيع وشراء ألعاب بلايستيشن 4 — أضف إعلانك الآن وسهّل البيع</p>
+      </div>
+    </div>
+    <div class="controls">
+      <button class="btn" id="open-form-btn">➕ أضف إعلان</button>
+      <button class="btn ghost" id="reset-btn">مسح كل الإعلانات (محلي)</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- LEFT: Add / Edit form + filters -->
+    <aside>
+      <div class="panel" id="form-panel" style="display:none">
+        <h3 id="form-title">إضافة إعلان جديد</h3>
+
+        <div class="form-row">
+          <label>عنوان الإعلان</label>
+          <input type="text" id="title" placeholder="مثال: FIFA 21 بحالة ممتازة" />
+        </div>
+
+        <div class="form-row">
+          <label>السعر (د.ت أو العملة التي تختارها)</label>
+          <input type="number" id="price" placeholder="مثال: 35" min="0" />
+        </div>
+
+        <div class="form-row">
+          <label>حالة القرص</label>
+          <select id="condition">
+            <option value="جديد">جديد</option>
+            <option value="مستعمل">مستعمل</option>
+            <option value="مستعمل جيد">مستعمل جيد</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>الوصف</label>
+          <textarea id="description" placeholder="أضف تفاصيل عن حالة القرص، هل به خدوش، هل النسخة أصلية..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <label>صورة الغلاف (اختياري)</label>
+          <input type="file" id="image" accept="image/*" />
+          <div class="small">يمكنك رفع صورة من جهازك. تُحفظ محليًا (localStorage).</div>
+          <img id="img-preview" class="img-preview" style="display:none" alt="preview" />
+        </div>
+
+        <div class="flex" style="margin-top:10px">
+          <button class="btn" id="save-btn">حفظ الإعلان</button>
+          <button class="btn ghost" id="cancel-btn">إلغاء</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3 style="margin-top:0">بحث وفلاتر</h3>
+        <div class="form-row">
+          <label>بحث نصي</label>
+          <input type="text" id="filter-search" placeholder="ابحث بعنوان اللعبة أو الوصف..." />
+        </div>
+        <div class="form-row">
+          <label>فلتر الحالة</label>
+          <select id="filter-status">
+            <option value="all">الكل</option>
+            <option value="available">متاح</option>
+            <option value="sold">مباع</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>ترتيب حسب السعر</label>
+          <select id="sort-price">
+            <option value="none">افتراضي</option>
+            <option value="asc">الأقل أولاً</option>
+            <option value="desc">الأعلى أولاً</option>
+          </select>
+        </div>
+        <div class="small">الموقع يعمل بدون قاعدة بيانات حقيقية — الإعلانات تُحفظ في جهازك فقط. لمسح الإعلانات استخدم زر "مسح كل الإعلانات".</div>
+      </div>
+    </aside>
+
+    <!-- RIGHT: listings -->
+    <main>
+      <div class="panel" style="margin-bottom:12px">
+        <div class="toolbar">
+          <div class="search">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.35-4.35" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="11" cy="11" r="6" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <input id="quick-search" placeholder="ابحث بسرعة..." />
+          </div>
+
+          <div class="flex">
+            <div class="muted-line" id="count-info">لا توجد إعلانات حتى الآن</div>
+          </div>
+        </div>
+        <div id="listings" class="grid">
+          <!-- cards inserted here -->
+        </div>
+      </div>
+
+      <div id="empty-msg" class="empty" style="display:none">
+        <div>
+          <h3>لا توجد إعلانات</h3>
+          <p class="muted-line">أضف أول إعلان لك بالضغط على "أضف إعلان"</p>
+        </div>
+      </div>
+
+      <footer>
+        <div>برعاية <strong>amenn_mjr</strong></div>
+        <div class="muted-line">تمّ تصميم الموقع لتجربة محلية سريعة. للمزيد من التخصيص اطلب نسخة مع سيرفر وقاعدة بيانات.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script>
+    // بيانات مبدئية عيّنة (مرة أولى)
+    const SAMPLE = [
+      {
+        id: genId(),
+        title: "God of War 4 - بحالة جيدة",
+        price: 40,
+        condition: "مستعمل جيد",
+        description: "نسخة أصلية، تعمل بدون مشاكل. فيها بعض الخدوش الطفيفة.",
+        image: "",
+        status: "available",
+        createdAt: Date.now() - 86400000
+      },
+      {
+        id: genId(),
+        title: "FIFA 21 - جديد",
+        price: 50,
+        condition: "جديد",
+        description: "لم يفتح الغلاف. نسخة مع كتيب.",
+        image: "",
+        status: "available",
+        createdAt: Date.now() - 43200000
+      }
+    ];
+
+    // عناصر DOM
+    const openFormBtn = document.getElementById('open-form-btn');
+    const formPanel = document.getElementById('form-panel');
+    const saveBtn = document.getElementById('save-btn');
+    const cancelBtn = document.getElementById('cancel-btn');
+    const resetBtn = document.getElementById('reset-btn');
+
+    const titleI = document.getElementById('title');
+    const priceI = document.getElementById('price');
+    const conditionI = document.getElementById('condition');
+    const descriptionI = document.getElementById('description');
+    const imageI = document.getElementById('image');
+    const imgPreview = document.getElementById('img-preview');
+
+    const listingsEl = document.getElementById('listings');
+    const emptyMsg = document.getElementById('empty-msg');
+    const countInfo = document.getElementById('count-info');
+
+    const filterSearch = document.getElementById('filter-search');
+    const filterStatus = document.getElementById('filter-status');
+    const sortPrice = document.getElementById('sort-price');
+    const quickSearch = document.getElementById('quick-search');
+
+    // حالة محلية
+    let listings = loadListings(); // from localStorage or sample
+    let editingId = null;
+    let currentImageDataURL = "";
+
+    // --- event listeners ---
+    openFormBtn.addEventListener('click', () => {
+      openForm();
+    });
+    cancelBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      closeForm();
+    });
+    resetBtn.addEventListener('click', () => {
+      if (!confirm('هل أنت متأكد أنك تريد مسح كل الإعلانات المحفوظة محليًا؟')) return;
+      localStorage.removeItem('ps4_listings_v1');
+      listings = [];
+      render();
+    });
+
+    saveBtn.addEventListener('click', saveListing);
+    imageI.addEventListener('change', handleImageFile);
+
+    filterSearch.addEventListener('input', render);
+    filterStatus.addEventListener('change', render);
+    sortPrice.addEventListener('change', render);
+    quickSearch.addEventListener('input', () => {
+      filterSearch.value = quickSearch.value;
+      render();
+    });
+
+    // initial render
+    render();
+
+    // --- helper functions ---
+    function genId(){ return 'id_' + Math.random().toString(36).slice(2,9); }
+
+    function loadListings(){
+      const raw = localStorage.getItem('ps4_listings_v1');
+      if(raw){
+        try {
+          return JSON.parse(raw);
+        } catch(e){
+          console.error('failed parse local listings', e);
+          localStorage.removeItem('ps4_listings_v1');
+        }
+      }
+      // first time: seed sample
+      localStorage.setItem('ps4_listings_v1', JSON.stringify(SAMPLE));
+      return JSON.parse(JSON.stringify(SAMPLE));
+    }
+
+    function saveToStorage(){
+      localStorage.setItem('ps4_listings_v1', JSON.stringify(listings));
+    }
+
+    function openForm(item){
+      formPanel.style.display = 'block';
+      document.getElementById('form-title').textContent = item ? 'تعديل الإعلان' : 'إضافة إعلان جديد';
+      if(item){
+        editingId = item.id;
+        titleI.value = item.title;
+        priceI.value = item.price;
+        conditionI.value = item.condition;
+        descriptionI.value = item.description;
+        currentImageDataURL = item.image || "";
+        if(currentImageDataURL){ imgPreview.src = currentImageDataURL; imgPreview.style.display = 'block'; } else { imgPreview.style.display = 'none'; }
+      } else {
+        editingId = null;
+        titleI.value = '';
+        priceI.value = '';
+        conditionI.value = 'جديد';
+        descriptionI.value = '';
+        currentImageDataURL = '';
+        imgPreview.style.display = 'none';
+        imageI.value = '';
+      }
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+
+    function closeForm(){
+      formPanel.style.display = 'none';
+      editingId = null;
+      currentImageDataURL = '';
+      imageI.value = '';
+      imgPreview.style.display = 'none';
+    }
+
+    function handleImageFile(ev){
+      const f = ev.target.files[0];
+      if(!f) return;
+      if(!f.type.startsWith('image/')) return alert('الملف ليس صورة.');
+      const reader = new FileReader();
+      reader.onload = function(e){
+        currentImageDataURL = e.target.result;
+        imgPreview.src = currentImageDataURL;
+        imgPreview.style.display = 'block';
+      };
+      reader.readAsDataURL(f);
+    }
+
+    function saveListing(){
+      const title = titleI.value.trim();
+      const price = Number(priceI.value) || 0;
+      const condition = conditionI.value;
+      const description = descriptionI.value.trim();
+
+      if(!title){
+        alert('الرجاء إدخال عنوان الإعلان.');
+        return;
+      }
+
+      if(editingId){
+        // update
+        const idx = listings.findIndex(it => it.id === editingId);
+        if(idx === -1) { alert('خطأ: الإعلان غير موجود'); closeForm(); return; }
+        listings[idx] = {
+          ...listings[idx],
+          title, price, condition, description,
+          image: currentImageDataURL,
+          // keep status and createdAt
+        };
+      } else {
+        const item = {
+          id: genId(),
+          title, price, condition, description,
+          image: currentImageDataURL,
+          status: 'available',
+          createdAt: Date.now()
+        };
+        listings.unshift(item);
+      }
+
+      saveToStorage();
+      render();
+      closeForm();
+    }
+
+    function render(){
+      // apply filters
+      let items = [...listings];
+
+      // text search
+      const q = (filterSearch.value || '').trim().toLowerCase();
+      if(q){
+        items = items.filter(it => (it.title+ ' ' + (it.description||'') + ' ' + (it.condition||'')).toLowerCase().includes(q));
+      }
+
+      // status filter
+      const statusFilter = filterStatus.value;
+      if(statusFilter === 'available') items = items.filter(it => it.status === 'available');
+      if(statusFilter === 'sold') items = items.filter(it => it.status === 'sold');
+
+      // sort by price
+      const sp = sortPrice.value;
+      if(sp === 'asc') items.sort((a,b)=>a.price - b.price);
+      if(sp === 'desc') items.sort((a,b)=>b.price - a.price);
+      // otherwise keep order (latest first by createdAt if same)
+      if(sp === 'none') items.sort((a,b)=>b.createdAt - a.createdAt);
+
+      listingsEl.innerHTML = '';
+      if(items.length === 0){
+        emptyMsg.style.display = 'block';
+        countInfo.textContent = 'لا توجد إعلانات مطابقة';
+      } else {
+        emptyMsg.style.display = 'none';
+        countInfo.textContent = items.length + ' إعلان';
+        items.forEach(renderCard);
+      }
+    }
+
+    function renderCard(item){
+      const div = document.createElement('div');
+      div.className = 'card';
+      const img = document.createElement('img');
+      img.className = 'thumb';
+      img.alt = item.title;
+      img.src = item.image || placeholderFor(item.title);
+      div.appendChild(img);
+
+      const meta = document.createElement('div');
+      meta.className = 'meta';
+      const left = document.createElement('div');
+      left.innerHTML = `<div class="title"></div><div class="desc"></div>`;
+      const right = document.createElement('div');
+      right.innerHTML = `<div class="price"></div>`;
+      meta.appendChild(left);
+      meta.appendChild(right);
+      div.appendChild(meta);
+
+      const desc = document.createElement('div');
+      desc.className = 'desc';
+      desc.textContent = item.description || '';
+      div.appendChild(desc);
+
+      const statusLine = document.createElement('div');
+      statusLine.className = 'flex';
+      const badge = document.createElement('span');
+      badge.className = 'badge' + (item.status === 'sold' ? ' sold' : '');
+      badge.textContent = (item.status === 'sold') ? 'مباع' : 'متاح';
+      statusLine.appendChild(badge);
+      const created = document.createElement('div');
+      created.className = 'muted-line';
+      created.style.marginLeft = 'auto';
+      created.textContent = timeAgo(item.createdAt);
+      statusLine.appendChild(created);
+      div.appendChild(statusLine);
+
+      const actions = document.createElement('div');
+      actions.className = 'actions';
+      // View / Edit / Mark sold / Delete
+      const viewBtn = document.createElement('button');
+      viewBtn.className = 'tiny secondary';
+      viewBtn.textContent = 'عرض';
+      viewBtn.onclick = () => viewItem(item);
+
+      const editBtn = document.createElement('button');
+      editBtn.className = 'tiny secondary';
+      editBtn.textContent = 'تعديل';
+      editBtn.onclick = () => {
+        openForm(item);
+      };
+
+      const soldBtn = document.createElement('button');
+      soldBtn.className = 'tiny';
+      soldBtn.textContent = (item.status === 'sold') ? 'إلغاء مباع' : 'وضع مباع';
+      soldBtn.onclick = () => {
+        toggleSold(item.id);
+      };
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.className = 'tiny danger';
+      deleteBtn.textContent = 'حذف';
+      deleteBtn.onclick = () => {
+        if(!confirm('هل تريد حذف هذا الإعلان؟')) return;
+        listings = listings.filter(it => it.id !== item.id);
+        saveToStorage();
+        render();
+      };
+
+      actions.appendChild(viewBtn);
+      actions.appendChild(editBtn);
+      actions.appendChild(soldBtn);
+      actions.appendChild(deleteBtn);
+      div.appendChild(actions);
+
+      listingsEl.appendChild(div);
+    }
+
+    function viewItem(item){
+      // عرض سريع في نافذة منبثقة بسيطة
+      const html = `
+        <div style="direction:rtl;padding:18px;font-family:inherit">
+          <h2 style="margin:0 0 8px"></h2>
+          <div style="display:flex;gap:12px;align-items:flex-start">
+            <img src="" style="width:240px;height:160px;object-fit:cover;border-radius:8px" />
+            <div>
+              <div style="font-weight:800;font-size:18px;color: 'var(--accent)'"></div>
+              <div style="color:var(--muted);margin-top:6px">الحالة: </div>
+              <div style="margin-top:8px;color:var(--muted)"></div>
+              <div style="margin-top:12px"></div>
+            </div>
+          </div>
+        </div>
+      `;
+      const w = window.open('', '_blank', 'toolbar=0,location=0,menubar=0,width=700,height=520');
+      w.document.write(html);
+      w.document.title = item.title;
+    }
+
+    function toggleSold(id){
+      const idx = listings.findIndex(it=>it.id===id);
+      if(idx === -1) return;
+      listings[idx].status = (listings[idx].status === 'sold') ? 'available' : 'sold';
+      saveToStorage();
+      render();
+    }
+
+    function formatPrice(n){
+      if(!n && n !== 0) return '—';
+      return n.toLocaleString() + ' د.ت';
+    }
+
+    function placeholderFor(text){
+      // simple colored SVG placeholder with text initial
+      const initial = (text||'؟').trim().charAt(0);
+      const bg = ['#ffd7a8','#c7f9cc','#a3d8ff','#ffd1e3','#e0d7ff'][ (initial.charCodeAt(0) || 1) % 5 ];
+      const svg = encodeURIComponent(`<svg xmlns='http://www.w3.org/2000/svg' width='600' height='360'><rect fill='' width='100%' height='100%'/><text x='50%' y='50%' font-size='80' font-family='Arial' text-anchor='middle' dominant-baseline='middle' fill='#1f2937'></text></svg>`);
+      return 'data:image/svg+xml;utf8,' + svg;
+    }
+
+    function timeAgo(ts){
+      const d = Date.now() - ts;
+      const s = Math.floor(d/1000);
+      if(s < 60) return s + ' ث';
+      const m = Math.floor(s/60);
+      if(m < 60) return m + ' د';
+      const h = Math.floor(m/60);
+      if(h < 24) return h + ' س';
+      const days = Math.floor(h/24);
+      return days + ' يوم';
+    }
+
+    function escapeHtml(s){
+      if(!s && s !== 0) return '';
+      return String(s).replace(/[&<>"']/g, function(m){
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m];
+      });
+    }
+
+    // add event: if there are no listings at first load, seed sample once only.
+    (function ensureSeeded(){
+      const raw = localStorage.getItem('ps4_listings_v1');
+      if(!raw){
+        localStorage.setItem('ps4_listings_v1', JSON.stringify(SAMPLE));
+        listings = JSON.parse(JSON.stringify(SAMPLE));
+      }
+    })();
+
+    // small utility to open form on load if user clicks open btn
+    openFormBtn.addEventListener('click', () => openForm());
+
+    // render initial view after slight delay to ensure DOM ready
+    setTimeout(render, 50);
+  </script>
+</body>
+</html>
